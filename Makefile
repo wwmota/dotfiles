@@ -197,6 +197,7 @@ rust-tools:
 	@$(call _install_rust_tool,fd,sharkdp/fd,x86_64-unknown-linux-musl,tar.gz,A)
 	@$(call _install_rust_tool,gh,cli/cli,linux_386.tar.gz,tar.gz,C)
 	@$(call _install_rust_tool,ghq,x-motemen/ghq,ghq_linux_amd64.zip,zip,A)
+	@$(call _install_rust_tool,herdr,herdrdev/herdr,herdr-linux-x86_64,raw,B)
 	@$(call _install_rust_tool,lsd,lsd-rs/lsd,x86_64-unknown-linux-musl,tar.gz,A)
 	@$(call _install_rust_tool,pastel,sharkdp/pastel,x86_64-unknown-linux-musl,tar.gz,A)
 	@$(call _install_rust_tool,rg,BurntSushi/ripgrep,x86_64-unknown-linux-musl,tar.gz,A)
