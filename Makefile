@@ -51,7 +51,7 @@ tools: sheldon \
        python \
        mise \
        node \
-       npm \
+       pnpm \
        uv-tool \
        rust-tools \
        tldr-update \
@@ -151,9 +151,9 @@ mise:
 node:
 	mise use --global node@$(NODE_VERSION)
 
-.PHONY: npm
-npm:
-	npm install -g npm
+.PHONY: pnpm
+pnpm:
+	npx get-pnpm
 
 define _install_rust_tool
 	echo $1...
@@ -244,7 +244,7 @@ neovim-setup:
 .PHONY: chezmoi-init
 chezmoi-init:
 	sh -c "$$(curl -fsLS get.chezmoi.io)" -- init --apply https://github.com/wwmota/dotfiles.git
-#	rm -rf ./bin
+	rm -rf ./bin
 
 .PHONY: chezmoi-init-command
 chezmoi-init-command:
