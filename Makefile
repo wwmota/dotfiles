@@ -25,17 +25,16 @@
 # neovim                 OK   OK     tools
 # lazy                   OK   OK     tools
 
-PYTHON_VERSION ?= 3.13.7
-NODE_VERSION ?= v22.19.0
+PYTHON_VERSION ?= 3.15.3
+NODE_VERSION ?= v26.15.1
 
 .PHONY: init
-init: wsl-systemd \
-      apt-update \
+init: apt-update \
       apt-install \
       docker \
       sheldon \
       uv \
-      volta \
+      mise \
       chezmoi-init \
       chsh
 
@@ -50,7 +49,7 @@ tools: sheldon \
        fzf \
        uv \
        python \
-       volta \
+       mise \
        node \
        npm \
        uv-tool \
@@ -70,13 +69,9 @@ apt-update:
 	sudo apt autoremove
 	sudo apt autoclean
 
-.PHONY: wsl-systemd
-wsl-systemd:
-	sudo sh -c "echo '[boot]\nsystemd=true' >> /etc/wsl.conf"
-
 .PHONY: apt-install
 apt-install:
-	sudo apt install -y nkf htop jq luarocks pngquant sqlite3 tig tmux tree unzip zip zsh
+	sudo apt install -y nkf htop jq pngquant sqlite3 tig tree unzip zip zsh
 
 .PHONY: chsh
 chsh:
@@ -97,10 +92,15 @@ docker:
 	sudo install -m 0755 -d /etc/apt/keyrings
 	sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
 	sudo chmod a+r /etc/apt/keyrings/docker.asc
-	echo \
-		"deb [arch=$(shell dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu \
-		$(shell grep '^UBUNTU_CODENAME=' /etc/os-release | cut -d= -f2) stable" | \
-		sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+	sudo tee /etc/apt/sources.list.d/docker.sources <<EOF
+	. /etc/os-release && printf '%s\n' \
+		"Types: deb" \
+		"URIs: https://download.docker.com/linux/ubuntu" \
+		"Suites: $${UBUNTU_CODENAME:-$$VERSION_CODENAME}" \
+		"Components: stable" \
+		"Architectures: $$(dpkg --print-architecture)" \
+		"Signed-By: /etc/apt/keyrings/docker.asc" \
+		| sudo tee /etc/apt/sources.list.d/docker.sources > /dev/null
 	sudo apt update
 	sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 	sudo usermod -aG docker $(USER)
@@ -138,17 +138,17 @@ uv-tool:
 python:
 	uv python install $(PYTHON_VERSION)
 
-.PHONY: volta
-volta:
-	if [ ! -e ~/.volta/bin/volta ]; then \
-	  curl https://get.volta.sh | bash; \
+.PHONY: mise
+mise:
+	if [ ! -e ~/.local/bin/mise ]; then \
+		curl -fsSL https://mise.run | sh ~/.local/bin/mise --version; \
 	else \
-	  curl https://get.volta.sh | bash -s -- --skip-setup; \
+	  mise self-update; \
 	fi
 
 .PHONY: node
 node:
-	volta install node@$(NODE_VERSION)
+	mise use --global node@$(NODE_VERSION)
 
 .PHONY: npm
 npm:
@@ -243,7 +243,7 @@ neovim-setup:
 .PHONY: chezmoi-init
 chezmoi-init:
 	sh -c "$$(curl -fsLS get.chezmoi.io)" -- init --apply https://github.com/wwmota/dotfiles.git
-	rm -rf ./bin
+#	rm -rf ./bin
 
 .PHONY: chezmoi-init-command
 chezmoi-init-command:
