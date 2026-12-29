@@ -82,9 +82,8 @@ fi
 if (( $+commands[uv] )); then
   eval "$(uv generate-shell-completion zsh)"
 fi
-# volta
-export VOLTA_HOME="$HOME/.volta"
-export PATH="$VOLTA_HOME/bin:$PATH"
+# mise
+eval "$(~/.local/bin/mise activate zsh)"
 # zoxide
 if (( $+commands[zoxide] )); then
   eval "$(zoxide init zsh)"
