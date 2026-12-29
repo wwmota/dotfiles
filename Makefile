@@ -141,7 +141,7 @@ python:
 .PHONY: mise
 mise:
 	if [ ! -e ~/.local/bin/mise ]; then \
-	  curl -fsSL https://mise.run | sh \
+	  curl -fsSL https://mise.run | sh; \
 	  ~/.local/bin/mise --version; \
 	else \
 	  mise self-update; \
