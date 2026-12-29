@@ -19,7 +19,7 @@
 # fzf                    OK   OK     tools
 # uv                     OK   OK     tools
 # uv-tool                OK   OK     tools
-# volta                  OK   OK     tools
+# mise                   OK   OK     tools
 # rust-tools             OK   OK     tools
 # tldr-update            OK   OK     tools
 # neovim                 OK   OK     tools
@@ -141,7 +141,8 @@ python:
 .PHONY: mise
 mise:
 	if [ ! -e ~/.local/bin/mise ]; then \
-		curl -fsSL https://mise.run | sh ~/.local/bin/mise --version; \
+	  curl -fsSL https://mise.run | sh \
+	  ~/.local/bin/mise --version; \
 	else \
 	  mise self-update; \
 	fi
