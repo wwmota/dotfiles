@@ -54,7 +54,6 @@ tools: sheldon \
        pnpm \
        uv-tool \
        rust-tools \
-       tldr-update \
        neovim \
        lazy
 
