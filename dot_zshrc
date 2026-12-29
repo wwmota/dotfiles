@@ -84,6 +84,12 @@ if (( $+commands[uv] )); then
 fi
 # mise
 eval "$(~/.local/bin/mise activate zsh)"
+# pnpm
+export PNPM_HOME='${HOME}/.local/share/pnpm'
+case ":$PATH:" in
+  ":$PNPM_HOME/bin:"*) ;;
+  *) export PATH="$PNPM_HOME/bin:$PATH" ;;
+esac
 # zoxide
 if (( $+commands[zoxide] )); then
   eval "$(zoxide init zsh)"
