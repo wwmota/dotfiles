@@ -206,10 +206,6 @@ rust-tools:
 	@$(call _install_rust_tool,xsv,BurntSushi/xsv,x86_64-unknown-linux-musl,tar.gz,B)
 	@$(call _install_rust_tool,zoxide,ajeetdsouza/zoxide,x86_64-unknown-linux-musl,tar.gz,B)
 
-.PHONY: tldr-update
-tldr-update:
-	tldr --update
-
 .PHONY: neovim
 neovim:
 	@echo before...
