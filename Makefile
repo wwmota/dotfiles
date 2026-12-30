@@ -163,9 +163,10 @@ node:
 pnpm:
 	npx get-pnpm
 
-# $1: コマンド名, $2: GitHubリポジトリ, $3: アセット名の検索パターン, $4: 形式, $5: 展開後の配置
-# インストール済みのバージョンが最新リリースと同じならダウンロードしない
-define _install_rust_tool
+# $1: コマンド名, $2: GitHubリポジトリ
+# インストール済みのバージョンが最新リリースと同じなら、そこで正常終了する
+# 違う場合は $$json, $$latest, $$current を設定して続行する
+define _skip_if_latest
 	set -e; \
 	json=$$(curl -fsSL https://api.github.com/repos/$2/releases/latest) || { echo "$1: failed to get the latest release" >&2; exit 1; }; \
 	latest=$$(printf '%s\n' "$$json" | grep -m1 '"tag_name"' | cut -d '"' -f 4 | sed 's/^v//'); \
@@ -173,7 +174,13 @@ define _install_rust_tool
 	if [ -n "$$latest" ] && printf '%s\n' "$$current" | tr -cs '0-9A-Za-z.+-' '\n' | sed 's/^v//' | grep -qxF -- "$$latest"; then \
 	  echo "$1: $$latest is up to date, skipped"; \
 	  exit 0; \
-	fi; \
+	fi
+endef
+
+# $1: コマンド名, $2: GitHubリポジトリ, $3: アセット名の検索パターン, $4: 形式, $5: 展開後の配置
+# インストール済みのバージョンが最新リリースと同じならダウンロードしない
+define _install_rust_tool
+	$(call _skip_if_latest,$1,$2); \
 	echo "$1: installing $$latest (current: $${current:-none})"; \
 	url=$$(printf '%s\n' "$$json" | grep browser_download_url | grep -m1 -- '$3' | cut -d '"' -f 4); \
 	if [ -z "$$url" ]; then echo "$1: no release asset matches $3" >&2; exit 1; fi; \
@@ -215,20 +222,17 @@ rust-tools:
 
 .PHONY: neovim
 neovim:
-	@echo before...
-	-nvim --version
-	$(eval tmp := $(shell mktemp -d))
-	$(eval url := $(shell curl -s https://api.github.com/repos/neovim/neovim/releases/latest | \
-	                              grep browser_download_url | \
-	                              grep -m1 nvim-linux-x86_64.tar.gz | \
-	                              cut -d '"' -f 4))
-	curl -L ${url} -o ${tmp}/nvim-linux-x86_64.tar.gz
-	tar zxf ${tmp}/nvim-linux-x86_64.tar.gz -C ${tmp}
-	sudo rm -rf /usr/local/bin/nvim-linux-x86_64
-	sudo mv ${tmp}/nvim-linux-x86_64 /usr/local/bin/
-	sudo ln -sf /usr/local/bin/nvim-linux-x86_64/bin/nvim /usr/local/bin/nvim
-	@echo after...
-	rm -rf ${tmp}
+	@$(call _skip_if_latest,nvim,neovim/neovim); \
+	echo "nvim: installing $$latest (current: $${current:-none})"; \
+	url=$$(printf '%s\n' "$$json" | grep browser_download_url | grep -m1 'nvim-linux-x86_64\.tar\.gz"' | cut -d '"' -f 4); \
+	if [ -z "$$url" ]; then echo "nvim: no release asset matches" >&2; exit 1; fi; \
+	tmp=$$(mktemp -d); \
+	trap 'rm -rf "$$tmp"' EXIT; \
+	curl -fL "$$url" -o "$$tmp/nvim.tar.gz"; \
+	tar -xf "$$tmp/nvim.tar.gz" -C "$$tmp"; \
+	sudo rm -rf /usr/local/bin/nvim-linux-x86_64; \
+	sudo mv "$$tmp/nvim-linux-x86_64" /usr/local/bin/; \
+	sudo ln -sf /usr/local/bin/nvim-linux-x86_64/bin/nvim /usr/local/bin/nvim; \
 	nvim --version
 
 .PHONY: lazy
