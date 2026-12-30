@@ -24,9 +24,17 @@
 # tldr-update            OK   OK     tools
 # neovim                 OK   OK     tools
 # lazy                   OK   OK     tools
+# claude                      OK     tools (opt-in)
+#
+# Claude CLI は以下を実行したマシンにだけインストールされる
+# $ mkdir -p ~/.config/dotfiles && echo 'INSTALL_CLAUDE = 1' >> ~/.config/dotfiles/local.mk
 
 PYTHON_VERSION ?= 3.15.3
 NODE_VERSION ?= v26.15.1
+
+# マシン固有の設定 (Git管理外、なくてもよい)
+# Claude CLIを入れるマシンでは INSTALL_CLAUDE = 1 を書く
+-include $(HOME)/.config/dotfiles/local.mk
 
 .PHONY: init
 init: apt-update \
@@ -55,7 +63,8 @@ tools: sheldon \
        uv-tool \
        rust-tools \
        neovim \
-       lazy
+       lazy \
+       $(if $(filter 1,$(INSTALL_CLAUDE)),claude)
 
 .PHONY: languages
 languages: python \
@@ -227,6 +236,14 @@ neovim:
 .PHONY: lazy
 lazy:
 	nvim --headless "+Lazy! sync" +qa
+
+.PHONY: claude
+claude:
+	if [ ! -e ~/.local/bin/claude ]; then \
+	  curl -fsSL https://claude.ai/install.sh | bash; \
+	else \
+	  ~/.local/bin/claude update; \
+	fi
 
 .PHONY: neovim-setup
 neovim-setup:
