@@ -163,38 +163,36 @@ node:
 pnpm:
 	npx get-pnpm
 
+# $1: コマンド名, $2: GitHubリポジトリ, $3: アセット名の検索パターン, $4: 形式, $5: 展開後の配置
+# インストール済みのバージョンが最新リリースと同じならダウンロードしない
 define _install_rust_tool
-	echo $1...
-	echo before...
-	-$1 --version
-	$(eval tmp := $(shell mktemp -d))
-	$(eval url := $(shell curl -s https://api.github.com/repos/$2/releases/latest | \
-	                              grep browser_download_url | \
-	                              grep -m1 $3 | \
-	                              cut -d '"' -f 4))
-	if [ $4 = tar.gz ]; then \
-	  curl -L $(url) -o $(tmp)/output.tar.gz; \
-	  tar zxf $(tmp)/output.tar.gz -C $(tmp); \
-	elif [ $4 = tar.xz ]; then \
-	  curl -L $(url) -o $(tmp)/output.tar.xz; \
-	  tar -xf $(tmp)/output.tar.xz -C $(tmp); \
-	elif [ $4 = zip ]; then \
-	  curl -L $(url) -o $(tmp)/output.zip; \
-	  unzip -q $(tmp)/output.zip -d $(tmp); \
-	elif [ $4 = raw ]; then \
-	  curl -L $(url) -o $(tmp)/$1; \
-	fi
-	$(eval filename := $(shell basename $(url) | sed -e s/.tar.gz// -e s/.tar.xz// -e s/.zip//)) \
-	if [ $5 = A ]; then \
-	  sudo mv $(tmp)/$(filename)/$1 /usr/local/bin/; \
-	elif [ $5 = B ]; then \
-	  sudo mv $(tmp)/$1 /usr/local/bin/; \
-	elif [ $5 = C ]; then \
-	  sudo mv $(tmp)/$(filename)/bin/$1 /usr/local/bin/; \
-	fi
-	sudo chmod +x /usr/local/bin/$1
-	echo after...
-	rm -rf $(tmp)
+	set -e; \
+	json=$$(curl -fsSL https://api.github.com/repos/$2/releases/latest) || { echo "$1: failed to get the latest release" >&2; exit 1; }; \
+	latest=$$(printf '%s\n' "$$json" | grep -m1 '"tag_name"' | cut -d '"' -f 4 | sed 's/^v//'); \
+	current=$$($1 --version 2>/dev/null | head -n 1 || true); \
+	if [ -n "$$latest" ] && printf '%s\n' "$$current" | tr -cs '0-9A-Za-z.+-' '\n' | sed 's/^v//' | grep -qxF -- "$$latest"; then \
+	  echo "$1: $$latest is up to date, skipped"; \
+	  exit 0; \
+	fi; \
+	echo "$1: installing $$latest (current: $${current:-none})"; \
+	url=$$(printf '%s\n' "$$json" | grep browser_download_url | grep -m1 -- '$3' | cut -d '"' -f 4); \
+	if [ -z "$$url" ]; then echo "$1: no release asset matches $3" >&2; exit 1; fi; \
+	tmp=$$(mktemp -d); \
+	trap 'rm -rf "$$tmp"' EXIT; \
+	file=$$(basename "$$url"); \
+	curl -fL "$$url" -o "$$tmp/$$file"; \
+	case $4 in \
+	  tar.gz|tar.xz) tar -xf "$$tmp/$$file" -C "$$tmp" ;; \
+	  zip) unzip -q "$$tmp/$$file" -d "$$tmp" ;; \
+	  raw) mv "$$tmp/$$file" "$$tmp/$1" ;; \
+	esac; \
+	dir=$$tmp/$${file%.$4}; \
+	case $5 in \
+	  A) src=$$dir/$1 ;; \
+	  B) src=$$tmp/$1 ;; \
+	  C) src=$$dir/bin/$1 ;; \
+	esac; \
+	sudo install -m 0755 "$$src" /usr/local/bin/$1; \
 	$1 --version
 endef
 
