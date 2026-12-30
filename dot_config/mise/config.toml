@@ -2,6 +2,7 @@
 [tools]
 node = "26.15.1"
 
+aws-cli = "latest"
 bat = "latest"
 chezmoi = "latest"
 delta = "latest"
