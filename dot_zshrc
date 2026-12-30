@@ -1,6 +1,12 @@
-# sheldon
 . "$HOME/.local/bin/env"
-eval "$(sheldon source)"
+
+# mise (sheldonを含む多くのツールをmiseで入れているので最初に有効化する)
+eval "$(~/.local/bin/mise activate zsh)"
+
+# sheldon
+if (( $+commands[sheldon] )); then
+  eval "$(sheldon source)"
+fi
 
 # zsh
 autoload -Uz zmv
@@ -53,11 +59,11 @@ bindkey -M emacs '^N' history-substring-search-down
 ZSH_HIGHLIGHT_HIGHLIGHTERS=(main brackets)
 
 # tools
-# mise (以下のツールの多くをmiseで入れているので最初に有効化する)
-eval "$(~/.local/bin/mise activate zsh)"
 # fzf
-[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
-bindkey '^B' fzf-file-widget
+if (( $+commands[fzf] )); then
+  source <(fzf --zsh)
+  bindkey '^B' fzf-file-widget
+fi
 # ghq
 export GHQ_ROOT=${HOME}/.ghq
 if (( $+commands[ghq] )); then
@@ -85,10 +91,10 @@ if (( $+commands[uv] )); then
   eval "$(uv generate-shell-completion zsh)"
 fi
 # pnpm
-export PNPM_HOME='${HOME}/.local/share/pnpm'
+export PNPM_HOME="${HOME}/.local/share/pnpm"
 case ":$PATH:" in
-  ":$PNPM_HOME/bin:"*) ;;
-  *) export PATH="$PNPM_HOME/bin:$PATH" ;;
+  *":$PNPM_HOME/bin:"*) ;;
+  *) export PATH="$PATH:$PNPM_HOME/bin" ;;
 esac
 # zoxide
 if (( $+commands[zoxide] )); then
