@@ -226,6 +226,7 @@ rust-tools:
 	@$(call _install_rust_tool,pastel,sharkdp/pastel,x86_64-unknown-linux-musl,tar.gz,A)
 	@$(call _install_rust_tool,rg,BurntSushi/ripgrep,x86_64-unknown-linux-musl,tar.gz,A)
 	@$(call _install_rust_tool,starship,starship/starship,x86_64-unknown-linux-musl,tar.gz,B)
+	@$(call _install_rust_tool,tree-sitter,tree-sitter/tree-sitter,tree-sitter-cli-linux-x64.zip,zip,B)
 	@$(call _install_rust_tool,watchexec,watchexec/watchexec,x86_64-unknown-linux-musl.tar.xz,tar.xz,A)
 	@$(call _install_rust_tool,xsv,BurntSushi/xsv,x86_64-unknown-linux-musl,tar.gz,B)
 	@$(call _install_rust_tool,zoxide,ajeetdsouza/zoxide,x86_64-unknown-linux-musl,tar.gz,B)

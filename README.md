@@ -1,70 +1,38 @@
-# tmux
+# dotfiles
+
+[chezmoi](https://www.chezmoi.io/) で管理している。セットアップ手順は [Makefile](./Makefile) の冒頭を参照。
 
 # Neovim
 
-## Plugin Manager
+プラグインは [lazy.nvim](https://github.com/folke/lazy.nvim) で管理する。`make lazy` または `:Lazy sync` で更新する。
 
-### [packer.nvim](https://github.com/wbthomason/packer.nvim)
+| ファイル | 内容 |
+| --- | --- |
+| `lua/config/options.lua` | オプション |
+| `lua/config/keymaps.lua` | プラグインに依存しないキーマップ |
+| `lua/plugins/ui.lua` | 見た目 |
+| `lua/plugins/editor.lua` | 検索、移動、ターミナル |
+| `lua/plugins/coding.lua` | Treesitter、コメント、補完 |
+| `lua/plugins/lsp.lua` | LSP |
+| `lua/plugins/git.lua` | Git |
 
-* `:PackerInstall`
-* `:PackerUpdate`
+## キーマップ
 
-## Fuzzy Finder
+`<Leader>` は `,`。`<Leader>w` で一覧を表示する。
 
-### [telescope.nvim](https://github.com/nvim-telescope/telescope.nvim)
-### [telescope-file-browser.nvim](https://github.com/nvim-telescope/telescope-file-browser.nvim)
-
-## UI
-
-### [nightfox.nvim](https://github.com/EdenEast/nightfox.nvim)
-### [nvim-web-devicons](https://github.com/kyazdani42/nvim-web-devicons)
-### [lualine.nvim](https://github.com/nvim-lualine/lualine.nvim)
-### [bufferline.nvim](https://github.com/akinsho/bufferline.nvim)
-### [nvim-colorizer.lua](https://github.com/norcalli/nvim-colorizer.lua)
-### [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter)
-### [indent-blankline.nvim](https://github.com/lukas-reineke/indent-blankline.nvim)
-### [gitsigns.nvim](https://github.com/lewis6991/gitsigns.nvim)
-### [vim-illuminate](RRethy/vim-illuminate)
-
-## LSP, Completion, Snippet
-
-### [nvim-lspconfig](https://github.com/neovim/nvim-lspconfig)
-### [mason.nvim](https://github.com/williamboman/mason.nvim)
-### [mason-lspconfig.nvim](https://github.com/williamboman/mason-lspconfig.nvim)
-### [lspkind.nvim](https://github.com/onsails/lspkind.nvim)
-### [lspsaga.nvim](https://github.com/glepnir/lspsaga.nvim)
-### [nvim-cmp](https://github.com/hrsh7th/nvim-cmp)
-### [cmp-nvim-lsp](https://github.com/hrsh7th/cmp-nvim-lsp)
-### [cmp-buffer](https://github.com/hrsh7th/cmp-buffer)
-### [cmp-path](https://github.com/hrsh7th/cmp-path)
-### [cmp-cmdline](https://github.com/hrsh7th/cmp-cmdline)
-### [cmp-vsnip](https://github.com/hrsh7th/cmp-vsnip)
-### [vim-vsnip](https://github.com/hrsh7th/vim-vsnip)
-### [friendly-snippets](https://github.com/rafamadriz/friendly-snippets)
-
-## Terminal
-
-### [toggleterm.nvim](https://github.com/akinsho/toggleterm.nvim)
-
-## Utility
-
-### [plenary.nvim](https://github.com/nvim-lua/plenary.nvim)
-### [Comment.nvim](https://github.com/numToStr/Comment.nvim)
-### [which-key.nvim](https://github.com/folke/which-key.nvim)
-
-* `<Leader>m`, `:WhichKey`
-
-### [nvim-autopairs](https://github.com/windwp/nvim-autopairs)
-### [nvim-ts-autotag](https://github.com/windwp/nvim-ts-autotag)
-### [hop.nvim](https://github.com/phaazon/hop.nvim)
-
-* `<Leader>h`, `:HopChar1`
-
-### [nvim-surround](https://github.com/kylechui/nvim-surround)
-### [todo-comments.nvim](https://github.com/folke/todo-comments.nvim)
-### [trouble.nvim](https://github.com/folke/trouble.nvim)
-
-* `<Leader>x`, `:TroubleToggle`
-
-### [project.nvim](https://github.com/ahmedkhalf/project.nvim)
-
+| キー | 動作 |
+| --- | --- |
+| `gcc` / `gc` + 移動 / 選択して `gc` | コメントの切り替え |
+| `<C-e>` / `<C-p>` | ファイラー / 最近使ったファイル |
+| `<Tab>` / `<S-Tab>` | 次 / 前のバッファ |
+| `<Leader>tf` / `<Leader>tl` | ファイル検索 / 全文検索 |
+| `<Leader>tt` | TODOコメント一覧 |
+| `<Leader>h` | 画面内の文字へジャンプ |
+| `gd` / `gh` / `K` | 定義 / 参照 / ドキュメント |
+| `grn` / `<Leader>ca` | リネーム / コードアクション |
+| `[e` / `]e` / `<Leader>cd` | 前 / 次の診断 / 診断の詳細 |
+| `<Leader>x` / `<Leader>o` | 診断一覧 / アウトライン |
+| `[h` / `]h` / `<Leader>gp` / `<Leader>gb` | 前 / 次の変更 / 変更内容 / blame |
+| `<Leader>gg` | Neogit |
+| `<C-\>` | ターミナル |
+| `<C-l>` / `<CR>` (挿入モード) | 補完を表示 / 確定 |
