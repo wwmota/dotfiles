@@ -165,10 +165,20 @@ pnpm:
 
 # $1: コマンド名, $2: GitHubリポジトリ
 # インストール済みのバージョンが最新リリースと同じなら、そこで正常終了する
+# 最新リリースを取得できない場合 (APIの回数制限など) も、後続の処理を止めないよう正常終了する
 # 違う場合は $$json, $$latest, $$current を設定して続行する
 define _skip_if_latest
 	set -e; \
-	json=$$(curl -fsSL https://api.github.com/repos/$2/releases/latest) || { echo "$1: failed to get the latest release" >&2; exit 1; }; \
+	json=$$(curl -fsSL https://api.github.com/repos/$2/releases/latest) || { \
+	  limit=$$(curl -fsSL https://api.github.com/rate_limit 2>/dev/null | tr -d ' \n' | grep -o '"core":{[^}]*}' || true); \
+	  reset=$$(printf '%s\n' "$$limit" | grep '"remaining":0[,}]' | grep -o '"reset":[0-9]*' | cut -d : -f 2); \
+	  if [ -n "$$reset" ]; then \
+	    echo "$1: GitHub API rate limit exceeded (resets at $$(date -d "@$$reset" '+%H:%M:%S')), skipped" >&2; \
+	  else \
+	    echo "$1: failed to get the latest release, skipped" >&2; \
+	  fi; \
+	  exit 0; \
+	}; \
 	latest=$$(printf '%s\n' "$$json" | grep -m1 '"tag_name"' | cut -d '"' -f 4 | sed 's/^v//'); \
 	current=$$($1 --version 2>/dev/null | head -n 1 || true); \
 	if [ -n "$$latest" ] && printf '%s\n' "$$current" | tr -cs '0-9A-Za-z.+-' '\n' | sed 's/^v//' | grep -qxF -- "$$latest"; then \
