@@ -38,6 +38,7 @@ return {
   },
   {
     "folke/which-key.nvim",
+    dependencies = { { "nvim-mini/mini.icons", opts = {} } },
     event = "VeryLazy",
     keys = {
       { "<Leader>w", "<Cmd>WhichKey<CR>", desc = "Show keymaps" },

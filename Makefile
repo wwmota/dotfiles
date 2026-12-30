@@ -79,7 +79,7 @@ apt-update:
 
 .PHONY: apt-install
 apt-install:
-	sudo apt install -y nkf htop jq pngquant sqlite3 tig tree unzip zip zsh
+	sudo apt install -y nkf htop jq pngquant sqlite3 tig tree unzip wl-clipboard zip zsh
 
 .PHONY: chsh
 chsh:
