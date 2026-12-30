@@ -16,7 +16,7 @@ local parsers = {
 
 return {
   {
-    -- パーサーのビルドに tree-sitter CLI が必要 (`make rust-tools` で入る)
+    -- パーサーのビルドに tree-sitter CLI が必要 (`make mise-tools` で入る)
     "nvim-treesitter/nvim-treesitter",
     branch = "main",
     lazy = false,

@@ -53,6 +53,8 @@ bindkey -M emacs '^N' history-substring-search-down
 ZSH_HIGHLIGHT_HIGHLIGHTERS=(main brackets)
 
 # tools
+# mise (以下のツールの多くをmiseで入れているので最初に有効化する)
+eval "$(~/.local/bin/mise activate zsh)"
 # fzf
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 bindkey '^B' fzf-file-widget
@@ -82,8 +84,6 @@ fi
 if (( $+commands[uv] )); then
   eval "$(uv generate-shell-completion zsh)"
 fi
-# mise
-eval "$(~/.local/bin/mise activate zsh)"
 # pnpm
 export PNPM_HOME='${HOME}/.local/share/pnpm'
 case ":$PATH:" in

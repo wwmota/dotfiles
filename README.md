@@ -2,6 +2,8 @@
 
 [chezmoi](https://www.chezmoi.io/) で管理している。セットアップ手順は [Makefile](./Makefile) の冒頭を参照。
 
+コマンドラインツールは [mise](https://mise.jdx.dev/) で管理する。追加するときは `dot_config/mise/config.toml` に書いて `make mise-tools` を実行する。
+
 # Neovim
 
 プラグインは [lazy.nvim](https://github.com/folke/lazy.nvim) で管理する。`make lazy` または `:Lazy sync` で更新する。

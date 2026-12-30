@@ -13,16 +13,14 @@
 # chsh                   OK
 # docker                 OK
 # python                 OK   OK     tools, languages
-# node                   OK   OK     tools, languages
 # sheldon                OK   OK     tools
 # sheldon-plugins-update OK   OK     tools
 # fzf                    OK   OK     tools
 # uv                     OK   OK     tools
 # uv-tool                OK   OK     tools
 # mise                   OK   OK     tools
-# rust-tools             OK   OK     tools
+# mise-tools             OK   OK     tools, languages (dot_config/mise/config.toml)
 # tldr-update            OK   OK     tools
-# neovim                 OK   OK     tools
 # lazy                   OK   OK     tools
 # claude                      OK     tools (opt-in)
 #
@@ -30,7 +28,9 @@
 # $ mkdir -p ~/.config/dotfiles && echo 'INSTALL_CLAUDE = 1' >> ~/.config/dotfiles/local.mk
 
 PYTHON_VERSION ?= 3.15.3
-NODE_VERSION ?= v26.15.1
+
+# miseで入れたツールを使う。更新直後はシェルのPATHが古いバージョンを指すため mise exec を通す
+MISE := $(HOME)/.local/bin/mise
 
 # マシン固有の設定 (Git管理外、なくてもよい)
 # Claude CLIを入れるマシンでは INSTALL_CLAUDE = 1 を書く
@@ -44,12 +44,13 @@ init: apt-update \
       uv \
       mise \
       chezmoi-init \
+      mise-tools \
       chsh
 
 .PHONY: update
 update: apt-update \
-        tools \
-        chezmoi-update
+        chezmoi-update \
+        tools
 
 .PHONY: tools
 tools: sheldon \
@@ -58,17 +59,15 @@ tools: sheldon \
        uv \
        python \
        mise \
-       node \
+       mise-tools \
        pnpm \
        uv-tool \
-       rust-tools \
-       neovim \
        lazy \
        $(if $(filter 1,$(INSTALL_CLAUDE)),claude)
 
 .PHONY: languages
 languages: python \
-           node
+           mise-tools
 
 .PHONY: apt-update
 apt-update:
@@ -155,100 +154,19 @@ mise:
 	  mise self-update; \
 	fi
 
-.PHONY: node
-node:
-	mise use --global node@$(NODE_VERSION)
+.PHONY: mise-tools
+# 一部のツールが失敗しても (APIの回数制限など) 後続の処理を続ける
+mise-tools:
+	-$(MISE) install
+	-$(MISE) upgrade
 
 .PHONY: pnpm
 pnpm:
-	npx get-pnpm
-
-# $1: コマンド名, $2: GitHubリポジトリ
-# インストール済みのバージョンが最新リリースと同じなら、そこで正常終了する
-# 最新リリースを取得できない場合 (APIの回数制限など) も、後続の処理を止めないよう正常終了する
-# 違う場合は $$json, $$latest, $$current を設定して続行する
-define _skip_if_latest
-	set -e; \
-	json=$$(curl -fsSL https://api.github.com/repos/$2/releases/latest) || { \
-	  limit=$$(curl -fsSL https://api.github.com/rate_limit 2>/dev/null | tr -d ' \n' | grep -o '"core":{[^}]*}' || true); \
-	  reset=$$(printf '%s\n' "$$limit" | grep '"remaining":0[,}]' | grep -o '"reset":[0-9]*' | cut -d : -f 2); \
-	  if [ -n "$$reset" ]; then \
-	    echo "$1: GitHub API rate limit exceeded (resets at $$(date -d "@$$reset" '+%H:%M:%S')), skipped" >&2; \
-	  else \
-	    echo "$1: failed to get the latest release, skipped" >&2; \
-	  fi; \
-	  exit 0; \
-	}; \
-	latest=$$(printf '%s\n' "$$json" | grep -m1 '"tag_name"' | cut -d '"' -f 4 | sed 's/^v//'); \
-	current=$$($1 --version 2>/dev/null | head -n 1 || true); \
-	if [ -n "$$latest" ] && printf '%s\n' "$$current" | tr -cs '0-9A-Za-z.+-' '\n' | sed 's/^v//' | grep -qxF -- "$$latest"; then \
-	  echo "$1: $$latest is up to date, skipped"; \
-	  exit 0; \
-	fi
-endef
-
-# $1: コマンド名, $2: GitHubリポジトリ, $3: アセット名の検索パターン, $4: 形式, $5: 展開後の配置
-# インストール済みのバージョンが最新リリースと同じならダウンロードしない
-define _install_rust_tool
-	$(call _skip_if_latest,$1,$2); \
-	echo "$1: installing $$latest (current: $${current:-none})"; \
-	url=$$(printf '%s\n' "$$json" | grep browser_download_url | grep -m1 -- '$3' | cut -d '"' -f 4); \
-	if [ -z "$$url" ]; then echo "$1: no release asset matches $3" >&2; exit 1; fi; \
-	tmp=$$(mktemp -d); \
-	trap 'rm -rf "$$tmp"' EXIT; \
-	file=$$(basename "$$url"); \
-	curl -fL "$$url" -o "$$tmp/$$file"; \
-	case $4 in \
-	  tar.gz|tar.xz) tar -xf "$$tmp/$$file" -C "$$tmp" ;; \
-	  zip) unzip -q "$$tmp/$$file" -d "$$tmp" ;; \
-	  raw) mv "$$tmp/$$file" "$$tmp/$1" ;; \
-	esac; \
-	dir=$$tmp/$${file%.$4}; \
-	case $5 in \
-	  A) src=$$dir/$1 ;; \
-	  B) src=$$tmp/$1 ;; \
-	  C) src=$$dir/bin/$1 ;; \
-	esac; \
-	sudo install -m 0755 "$$src" /usr/local/bin/$1; \
-	$1 --version
-endef
-
-.PHONY: rust-tools
-rust-tools:
-	@$(call _install_rust_tool,bat,sharkdp/bat,x86_64-unknown-linux-musl,tar.gz,A)
-	@$(call _install_rust_tool,chezmoi,twpayne/chezmoi,linux-musl_amd64.tar.gz,tar.gz,B)
-	@$(call _install_rust_tool,delta,dandavison/delta,x86_64-unknown-linux-musl,tar.gz,A)
-	@$(call _install_rust_tool,fd,sharkdp/fd,x86_64-unknown-linux-musl,tar.gz,A)
-	@$(call _install_rust_tool,gh,cli/cli,linux_386.tar.gz,tar.gz,C)
-	@$(call _install_rust_tool,ghq,x-motemen/ghq,ghq_linux_amd64.zip,zip,A)
-	@$(call _install_rust_tool,herdr,herdrdev/herdr,herdr-linux-x86_64,raw,B)
-	@$(call _install_rust_tool,lsd,lsd-rs/lsd,x86_64-unknown-linux-musl,tar.gz,A)
-	@$(call _install_rust_tool,pastel,sharkdp/pastel,x86_64-unknown-linux-musl,tar.gz,A)
-	@$(call _install_rust_tool,rg,BurntSushi/ripgrep,x86_64-unknown-linux-musl,tar.gz,A)
-	@$(call _install_rust_tool,starship,starship/starship,x86_64-unknown-linux-musl,tar.gz,B)
-	@$(call _install_rust_tool,tree-sitter,tree-sitter/tree-sitter,tree-sitter-cli-linux-x64.zip,zip,B)
-	@$(call _install_rust_tool,watchexec,watchexec/watchexec,x86_64-unknown-linux-musl.tar.xz,tar.xz,A)
-	@$(call _install_rust_tool,xsv,BurntSushi/xsv,x86_64-unknown-linux-musl,tar.gz,B)
-	@$(call _install_rust_tool,zoxide,ajeetdsouza/zoxide,x86_64-unknown-linux-musl,tar.gz,B)
-
-.PHONY: neovim
-neovim:
-	@$(call _skip_if_latest,nvim,neovim/neovim); \
-	echo "nvim: installing $$latest (current: $${current:-none})"; \
-	url=$$(printf '%s\n' "$$json" | grep browser_download_url | grep -m1 'nvim-linux-x86_64\.tar\.gz"' | cut -d '"' -f 4); \
-	if [ -z "$$url" ]; then echo "nvim: no release asset matches" >&2; exit 1; fi; \
-	tmp=$$(mktemp -d); \
-	trap 'rm -rf "$$tmp"' EXIT; \
-	curl -fL "$$url" -o "$$tmp/nvim.tar.gz"; \
-	tar -xf "$$tmp/nvim.tar.gz" -C "$$tmp"; \
-	sudo rm -rf /usr/local/bin/nvim-linux-x86_64; \
-	sudo mv "$$tmp/nvim-linux-x86_64" /usr/local/bin/; \
-	sudo ln -sf /usr/local/bin/nvim-linux-x86_64/bin/nvim /usr/local/bin/nvim; \
-	nvim --version
+	$(MISE) exec -- npx get-pnpm
 
 .PHONY: lazy
 lazy:
-	nvim --headless "+Lazy! sync" +qa
+	$(MISE) exec -- nvim --headless "+Lazy! sync" +qa
 
 .PHONY: claude
 claude:
@@ -276,7 +194,7 @@ chezmoi-init-command:
 
 .PHONY: chezmoi-update
 chezmoi-update:
-	chezmoi update --force
+	$(MISE) exec -- chezmoi update --force
 
 .PHONY: chezmoi-usage
 chezmoi-usage:

@@ -1,0 +1,23 @@
+# `make mise-tools` でインストール・更新する
+[tools]
+node = "26.15.1"
+
+bat = "latest"
+chezmoi = "latest"
+delta = "latest"
+fd = "latest"
+gh = "latest"
+ghq = "latest"
+herdr = "latest"
+lsd = "latest"
+pastel = "latest"
+ripgrep = "latest"
+starship = "latest"
+tree-sitter = "latest"
+watchexec = "latest"
+zoxide = "latest"
+
+# 既定の取得方法 (vfox) はGitHub APIの回数制限で失敗しやすいのでaquaを使う
+"aqua:neovim/neovim" = "latest"
+# registryにないもの
+"github:BurntSushi/xsv" = "latest"

@@ -3,7 +3,7 @@
 	email = 14146357+wwmota@users.noreply.github.com
 [credential "https://github.com"]
 	helper =
-	helper = !/usr/local/bin/gh auth git-credential
+	helper = !~/.local/share/mise/shims/gh auth git-credential
 [credential "https://gist.github.com"]
 	helper =
-	helper = !/usr/local/bin/gh auth git-credential
+	helper = !~/.local/share/mise/shims/gh auth git-credential
