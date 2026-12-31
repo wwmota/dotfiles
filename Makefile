@@ -2,14 +2,12 @@
 # $ sudo apt install make
 # $ mkdir -p ~/.ghq/github.com/wwmota && cd ~/.ghq/github.com/wwmota && git clone https://github.com/wwmota/dotfiles && cd dotfiles
 # $ make init
-# $ exit
-# $ cd ~/.ghq/github.com/wwmota/dotfiles
-# $ make update
-# $ exit
+# $ exit  # ログインし直す
 #
+# 2回目以降は `make update` で更新する
 # ターゲットの一覧は `make help` で表示する
 #
-# Claude CLI は以下を実行したマシンにだけインストールされる
+# Claude CLI は以下を実行したマシンにだけインストールされる (make init の前に実行してよい)
 # $ mkdir -p ~/.config/dotfiles && echo 'INSTALL_CLAUDE = 1' >> ~/.config/dotfiles/local.mk
 
 PYTHON_VERSION ?= 3.15.3
@@ -37,18 +35,15 @@ init: ## 新しいマシンをセットアップする
 init: apt-update \
       apt-install \
       docker \
-      uv \
+      chsh \
       mise \
-      chezmoi-init \
-      mise-tools \
-      chsh
+      chezmoi-apply \
+      tools
 
 .PHONY: update
-update: ## dotfilesとすべてのツールを更新する
-update: apt-update \
-        apt-install \
-        chezmoi-update \
-        tools
+# pullで変わったMakefileを使うため、続きは別のmakeで実行する
+update: pull ## dotfilesとすべてのツールを更新する
+	$(MAKE) apt-update apt-install chezmoi-apply tools
 
 .PHONY: tools
 tools: ## apt以外のツールを更新する
@@ -104,14 +99,14 @@ chsh: ## ログインシェルをzshにする
 
 # dotfiles
 
-.PHONY: chezmoi-init
-chezmoi-init: ## dotfilesを初めて配置する
-	sh -c "$$(curl -fsLS get.chezmoi.io)" -- init --apply https://github.com/wwmota/dotfiles.git
-	rm -rf ./bin
+.PHONY: pull
+pull: ## このリポジトリを最新にする
+	git pull --ff-only
 
-.PHONY: chezmoi-update
-chezmoi-update: ## GitHubから最新のdotfilesを取得して配置する
-	$(MISE) exec -- chezmoi update --force
+.PHONY: chezmoi-apply
+# chezmoiが参照する場所をこのリポジトリにする設定 (.chezmoi.toml.tmpl) も毎回生成する
+chezmoi-apply: ## このリポジトリのdotfilesを配置する
+	$(MISE) exec chezmoi -- chezmoi init --source $(CURDIR) --apply --force
 
 # ツール
 
@@ -152,8 +147,9 @@ sheldon-plugins-update: ## zshのプラグインを更新する
 	$(MISE) exec -- sheldon lock --update
 
 .PHONY: lazy
-lazy: ## Neovimのプラグインを更新する
+lazy: ## Neovimのプラグインとパーサーを更新する
 	$(MISE) exec -- nvim --headless "+Lazy! sync" +qa
+	$(MISE) exec -- nvim --headless "+TSSync" +qa
 
 .PHONY: claude
 claude: ## Claude CLIをインストール・更新する (toolsに含めるかは設定次第)

@@ -30,7 +30,15 @@ return {
           return vim.fn.executable(cmd) == 0
         end, { "tree-sitter", "cc" })
         if #missing == 0 then
-          ts.install(parsers)
+          -- `make lazy` 用。完了まで待つ
+          vim.api.nvim_create_user_command("TSSync", function()
+            ts.install(parsers):wait(300000)
+            ts.update():wait(300000)
+          end, { desc = "Install and update parsers synchronously" })
+          -- 画面なしの起動では途中で終了してしまうので、自動ではインストールしない
+          if #vim.api.nvim_list_uis() > 0 then
+            ts.install(parsers)
+          end
         else
           vim.notify("Treesitter parsers not installed: missing " .. table.concat(missing, ", "), vim.log.levels.WARN)
         end
