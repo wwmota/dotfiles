@@ -16,7 +16,8 @@ local parsers = {
 
 return {
   {
-    -- パーサーのビルドに tree-sitter CLI が必要 (`make mise-tools` で入る)
+    -- パーサーのビルドに tree-sitter CLI (`make mise-tools`) と
+    -- Cコンパイラ (`make apt-install`) が必要
     "nvim-treesitter/nvim-treesitter",
     branch = "main",
     lazy = false,
@@ -24,8 +25,15 @@ return {
     config = function()
       local ts = require("nvim-treesitter")
       -- 旧masterブランチから更新する途中では install がない
-      if ts.install and vim.fn.executable("tree-sitter") == 1 then
-        ts.install(parsers)
+      if ts.install then
+        local missing = vim.tbl_filter(function(cmd)
+          return vim.fn.executable(cmd) == 0
+        end, { "tree-sitter", "cc" })
+        if #missing == 0 then
+          ts.install(parsers)
+        else
+          vim.notify("Treesitter parsers not installed: missing " .. table.concat(missing, ", "), vim.log.levels.WARN)
+        end
       end
       vim.api.nvim_create_autocmd("FileType", {
         group = vim.api.nvim_create_augroup("treesitter_start", {}),

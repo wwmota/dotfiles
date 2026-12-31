@@ -46,6 +46,7 @@ init: apt-update \
 .PHONY: update
 update: ## dotfilesとすべてのツールを更新する
 update: apt-update \
+        apt-install \
         chezmoi-update \
         tools
 
@@ -76,7 +77,7 @@ apt-update: ## aptのパッケージを更新する
 
 .PHONY: apt-install
 apt-install: ## aptのパッケージをインストールする
-	sudo apt install -y nkf htop jq pngquant sqlite3 tig tree unzip wl-clipboard zip zsh
+	sudo apt install -y build-essential nkf htop jq pngquant sqlite3 tig tree unzip wl-clipboard zip zsh
 
 .PHONY: docker
 docker: ## Dockerをインストールする
