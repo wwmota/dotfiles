@@ -10,7 +10,7 @@
 # Claude CLI は以下を実行したマシンにだけインストールされる (make init の前に実行してよい)
 # $ mkdir -p ~/.config/dotfiles && echo 'INSTALL_CLAUDE = 1' >> ~/.config/dotfiles/local.mk
 
-PYTHON_VERSION ?= 3.15.3
+PYTHON_VERSION ?= 3.15
 PYTHON_TOOLS = mypy pre-commit ruff
 
 # PATHに依存しないよう絶対パスで呼ぶ
@@ -119,8 +119,8 @@ uv: ## uvをインストール・更新する
 	fi
 
 .PHONY: python
-python: ## Pythonをインストールする
-	$(UV) python install $(PYTHON_VERSION)
+python: ## Pythonをインストール・更新する
+	$(UV) python install --upgrade $(PYTHON_VERSION)
 
 .PHONY: uv-tool
 uv-tool: ## Python製のツールをインストール・更新する

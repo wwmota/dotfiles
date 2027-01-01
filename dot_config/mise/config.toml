@@ -1,6 +1,6 @@
 # `make mise-tools` でインストール・更新する
 [tools]
-node = "26.15.1"
+node = "lts"
 
 aws-cli = "latest"
 bat = "latest"
