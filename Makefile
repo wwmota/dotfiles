@@ -3,6 +3,7 @@
 # $ mkdir -p ~/.ghq/github.com/wwmota && cd ~/.ghq/github.com/wwmota && git clone https://github.com/wwmota/dotfiles && cd dotfiles
 # $ make init
 # $ exit  # ログインし直す
+# $ make gh-login  # pushするマシンだけ
 #
 # 2回目以降は `make update` で更新する
 # ターゲットの一覧は `make help` で表示する
@@ -110,6 +111,18 @@ pull: ## このリポジトリを最新にする
 # chezmoiが参照する場所をこのリポジトリにする設定 (.chezmoi.toml.tmpl) も毎回生成する
 chezmoi-apply: ## このリポジトリのdotfilesを配置する
 	$(MISE) exec chezmoi -- chezmoi init --source $(CURDIR) --apply --force
+
+# GitHub
+
+.PHONY: gh-login
+# 認証情報は.gitconfigの設定でgitからも使われる。対話が必要なのでinitには含めない
+gh-login: ## GitHubにログインし、git pushできるようにする (マシンごとに1回)
+	@if $(MISE) exec -- gh auth status -h github.com > /dev/null 2>&1; then \
+	  echo "ログイン済みです"; \
+	else \
+	  $(MISE) exec -- gh auth login -h github.com -p https -w; \
+	fi
+	@$(MISE) exec -- gh auth status -h github.com
 
 # ツール
 
