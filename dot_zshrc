@@ -114,6 +114,14 @@ fvim() {
   [ -n "$file" ] && vim "$file"
 }
 
+# ブランチを新しい順に表示し、選んで切り替える
+fgsw() {
+  local branch
+  branch=$(git for-each-ref --sort=-committerdate --format='%(refname:short)' refs/heads |
+    fzf --preview 'git log --oneline --graph --color=always -20 {}')
+  [ -n "$branch" ] && git switch "$branch"
+}
+
 fdrm() {
   local cid
   cid=$(docker ps -a | sed 1d | fzf -m -q "$1" | awk '{print $1}')
