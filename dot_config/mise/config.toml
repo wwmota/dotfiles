@@ -25,3 +25,5 @@ zoxide = "latest"
 "aqua:neovim/neovim" = "latest"
 # registryにないもの
 "github:medialab/xan" = "latest"
+# lsi (.zshrc) の画像表示用。Ubuntu 24.04のaptの版は古くて動かない
+"conda:chafa" = "latest"

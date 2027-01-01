@@ -122,6 +122,41 @@ fgsw() {
   [ -n "$branch" ] && git switch "$branch"
 }
 
+# 画像を一覧表示する (例: lsi, lsi ~/Pictures, lsi a.png)
+# herdrはSixelを通さないので、herdrの中ではWindows Terminalの新しいタブに出す
+lsi() {
+  setopt local_options extended_glob
+  local arg script
+  local -a files cmd
+  (( $# )) || set -- .
+  for arg in "$@"; do
+    if [[ -d $arg ]]; then
+      files+=($arg/(#i)*.(png|jpg|jpeg|gif|webp)(N:A))
+    elif [[ -f $arg ]]; then
+      files+=(${arg:A})
+    else
+      print -u2 "lsi: 見つかりません: $arg"
+    fi
+  done
+  (( $#files )) || { print -u2 "lsi: 画像がありません"; return 1 }
+
+  cmd=($commands[chafa] -f sixels --animate off)
+  (( $#files > 1 )) && cmd+=(--grid 4 --label on)
+  cmd+=(-- $files)
+  if [[ -z $HERDR_ENV ]]; then
+    $cmd
+    return
+  fi
+
+  # wt.exeは引数の;や空白を解釈するので、コマンドは一時ファイルで渡す
+  script=$(mktemp) || return
+  print -r -- "rm -f -- ${(qq)script}
+${(@qq)cmd}
+echo 'qかEnterで閉じます'
+while read -rsn1 key; do [[ -z \$key || \$key == q ]] && break; done" > $script
+  wt.exe -w 0 new-tab --title lsi wsl.exe -d $WSL_DISTRO_NAME -e bash $script
+}
+
 fdrm() {
   local cid
   cid=$(docker ps -a | sed 1d | fzf -m -q "$1" | awk '{print $1}')
