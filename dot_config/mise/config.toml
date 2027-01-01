@@ -24,4 +24,4 @@ zoxide = "latest"
 # 既定の取得方法 (vfox) はGitHub APIの回数制限で失敗しやすいのでaquaを使う
 "aqua:neovim/neovim" = "latest"
 # registryにないもの
-"github:BurntSushi/xsv" = "latest"
+"github:medialab/xan" = "latest"
