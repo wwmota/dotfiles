@@ -12,6 +12,9 @@
 
 PYTHON_VERSION ?= 3.15
 PYTHON_TOOLS = mypy pre-commit ruff
+# サプライチェーン攻撃対策。公開から7日たっていない版は入れない
+# uv.tomlに書くと各プロジェクトのuv.lockにも記録されるので、ここだけで指定する
+PYTHON_TOOLS_EXCLUDE_NEWER = 7 days
 
 # PATHに依存しないよう絶対パスで呼ぶ
 UV := $(HOME)/.local/bin/uv
@@ -125,7 +128,7 @@ python: ## Pythonをインストール・更新する
 .PHONY: uv-tool
 uv-tool: ## Python製のツールをインストール・更新する
 	@set -e; for tool in $(PYTHON_TOOLS); do \
-	  $(UV) tool install --upgrade "$$tool"; \
+	  $(UV) tool install --upgrade --exclude-newer "$(PYTHON_TOOLS_EXCLUDE_NEWER)" "$$tool"; \
 	done
 
 .PHONY: mise

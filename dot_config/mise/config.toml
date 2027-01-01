@@ -1,4 +1,8 @@
 # `make mise-tools` でインストール・更新する
+[settings]
+# サプライチェーン攻撃対策。公開から7日たっていない版は入れない
+minimum_release_age = "7d"
+
 [tools]
 node = "lts"
 

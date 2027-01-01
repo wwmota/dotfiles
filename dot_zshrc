@@ -96,6 +96,9 @@ case ":$PATH:" in
   *":$PNPM_HOME/bin:"*) ;;
   *) export PATH="$PATH:$PNPM_HOME/bin" ;;
 esac
+# npm (サプライチェーン攻撃対策。公開から7日たっていない版は入れない)
+# ~/.npmrcは認証情報が入ることがあるので、環境変数で設定する
+export npm_config_min_release_age=7
 # zoxide
 if (( $+commands[zoxide] )); then
   eval "$(zoxide init zsh)"
