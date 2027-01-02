@@ -44,9 +44,7 @@ WSL (Ubuntu) 用の設定。設定ファイルは [chezmoi](https://www.chezmoi.
 | --- | --- | --- |
 | 検索 | `<Leader>tf` / `<Leader>tl` | ファイル名 / 全文 |
 | | `<C-e>` / `<C-p>` | ファイラー / 最近使ったファイル |
-| | `<Leader>tt` | TODOコメント |
 | 移動 | `<Tab>` / `<S-Tab>` | 次 / 前のバッファ |
-| | `<Leader>h` | 画面内の文字へジャンプ |
 | 編集 | `gcc` / 選択して `gc` | コメントの切り替え |
 | | `<C-l>` / `<CR>` (挿入モード) | 補完を表示 / 確定 |
 | コード | `gd` / `gh` / `K` | 定義 / 参照 / ドキュメント |
@@ -57,5 +55,4 @@ WSL (Ubuntu) 用の設定。設定ファイルは [chezmoi](https://www.chezmoi.
 | Git | `[h` / `]h` | 前 / 次の変更 |
 | | `<Leader>gp` / `<Leader>gb` | 変更内容 / blame |
 | | `<Leader>gg` | Neogit |
-| 実行 | `<C-\>` | ターミナル (`<Esc>` でノーマルモード) |
-| | `<Leader>p` | 今のファイルをPythonで実行 |
+| 実行 | `<Leader>p` | 今のファイルをPythonで実行 |

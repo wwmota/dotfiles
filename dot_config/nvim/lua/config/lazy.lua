@@ -23,6 +23,4 @@ require("lazy").setup({
   },
   -- colorscheme that will be used when installing plugins.
   install = { colorscheme = { "nightfox", "habamax" } },
-  -- 更新は `make lazy` で行うので、起動時には通知しない
-  checker = { enabled = true, notify = false },
 })

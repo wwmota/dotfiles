@@ -16,62 +16,12 @@ return {
       { "<Leader>tc", "<Cmd>Telescope commands<CR>", desc = "Commands" },
       { "<Leader>tk", "<Cmd>Telescope keymaps<CR>", desc = "Keymaps" },
       { "<Leader>tg", "<Cmd>Telescope git_commits<CR>", desc = "Git commits" },
+      { "<Leader>x", "<Cmd>Telescope diagnostics<CR>", desc = "Diagnostics list" },
+      { "<Leader>o", "<Cmd>Telescope lsp_document_symbols<CR>", desc = "Symbol outline" },
     },
     config = function()
       require("telescope").setup()
       require("telescope").load_extension("file_browser")
     end,
-  },
-  {
-    "smoka7/hop.nvim",
-    version = "*",
-    keys = {
-      { "<Leader>h", "<Cmd>HopChar1<CR>", desc = "Hop to character" },
-    },
-    opts = {},
-  },
-  {
-    "folke/todo-comments.nvim",
-    dependencies = { "nvim-lua/plenary.nvim" },
-    event = { "BufReadPost", "BufNewFile" },
-    keys = {
-      { "<Leader>tt", "<Cmd>TodoTelescope<CR>", desc = "TODO comments" },
-    },
-    opts = {},
-  },
-  {
-    "folke/trouble.nvim",
-    cmd = "Trouble",
-    keys = {
-      { "<Leader>x", "<Cmd>Trouble diagnostics toggle<CR>", desc = "Diagnostics list" },
-      { "<Leader>o", "<Cmd>Trouble symbols toggle<CR>", desc = "Symbol outline" },
-    },
-    opts = {},
-  },
-  {
-    "RRethy/vim-illuminate",
-    event = { "BufReadPost", "BufNewFile" },
-  },
-  {
-    "akinsho/toggleterm.nvim",
-    version = "*",
-    cmd = { "ToggleTerm", "TermExec" },
-    keys = {
-      { "<C-\\>", desc = "Toggle terminal" },
-      { "<Leader>p", '<Cmd>TermExec cmd="python3 %"<CR>', desc = "Run with Python" },
-    },
-    opts = {
-      open_mapping = "<C-\\>",
-      on_open = function(term)
-        local function map(lhs, rhs)
-          vim.keymap.set("t", lhs, rhs, { buffer = term.bufnr })
-        end
-        map("<Esc>", [[<C-\><C-n>]])
-        map("<C-w>h", "<Cmd>wincmd h<CR>")
-        map("<C-w>j", "<Cmd>wincmd j<CR>")
-        map("<C-w>k", "<Cmd>wincmd k<CR>")
-        map("<C-w>l", "<Cmd>wincmd l<CR>")
-      end,
-    },
   },
 }
